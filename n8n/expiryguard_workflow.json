@@ -1,0 +1,206 @@
+{
+  "name": "ExpiryGuard - Kipps CMS & WhatsApp Multi-Store Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      },
+      "id": "node-daily-cron",
+      "name": "Daily 8AM Expiry Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 260]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.EXPIRYGUARD_BASE_URL || 'http://127.0.0.1:8080'}}/api/v1/daily-check",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"date\": \"{{$now.toISODate()}}\"}",
+        "options": {}
+      },
+      "id": "node-run-decision-engine",
+      "name": "Run Decision Engine + Kipps CMS Sync",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [470, 260]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{$json.voice_calls_count}}",
+              "operation": "larger",
+              "value2": 0
+            }
+          ]
+        }
+      },
+      "id": "node-check-voice",
+      "name": "Any <48h High-Value Unacknowledged?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [740, 140]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.kipps.ai/v1/voice/agents/{{$env.KIPPS_VOICE_AGENT_ID}}/outbound-call",
+        "authentication": "genericCredentialType",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.KIPPS_API_KEY}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.voice_calls[0]) }}"
+      },
+      "id": "node-kipps-voice-call",
+      "name": "Trigger Kipps Voice Agent Call",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1010, 80]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{$json.escalations_count}}",
+              "operation": "larger",
+              "value2": 0
+            }
+          ]
+        }
+      },
+      "id": "node-check-escalations",
+      "name": "Any Human Escalations?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [740, 360]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.SLACK_WEBHOOK_URL}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"text\": \"ExpiryGuard Escalations (\" + $json.escalations_count + \"): \" + JSON.stringify($json.escalations)}"
+      },
+      "id": "node-slack-alert",
+      "name": "Notify Owner on Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1010, 340]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "kipps-whatsapp-inbound",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "node-kipps-webhook",
+      "name": "Kipps WhatsApp Inbound Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 560]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.EXPIRYGUARD_BASE_URL || 'http://127.0.0.1:8080'}}/api/v1/kipps/webhook/whatsapp",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"from\": \"{{$json.body.from}}\", \"text\": \"{{$json.body.text}}\"}",
+        "options": {}
+      },
+      "id": "node-process-reply",
+      "name": "Route Reply & Update Kipps CMS Stock",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 560]
+    }
+  ],
+  "connections": {
+    "Daily 8AM Expiry Check": {
+      "main": [
+        [
+          {
+            "node": "Run Decision Engine + Kipps CMS Sync",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Decision Engine + Kipps CMS Sync": {
+      "main": [
+        [
+          {
+            "node": "Any <48h High-Value Unacknowledged?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Any Human Escalations?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any <48h High-Value Unacknowledged?": {
+      "main": [
+        [
+          {
+            "node": "Trigger Kipps Voice Agent Call",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Any Human Escalations?": {
+      "main": [
+        [
+          {
+            "node": "Notify Owner on Slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Kipps WhatsApp Inbound Webhook": {
+      "main": [
+        [
+          {
+            "node": "Route Reply & Update Kipps CMS Stock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExpiryGuard 3D — Kipps CMS, WhatsApp Agent &amp; n8n Command Center</title>
+  <style>
+    :root {
+      --bg: #050814;
+      --bg-grad: radial-gradient(circle at 18% 12%, #132145 0%, #070b19 48%, #04060f 100%);
+      --panel: rgba(15, 22, 42, 0.86);
+      --panel-2: rgba(24, 34, 64, 0.78);
+      --border: rgba(99, 132, 212, 0.22);
+      --text: #eef3ff;
+      --muted: #8ea0c7;
+      --cyan: #38bdf8;
+      --green: #22c55e;
+      --wa-header: #202c33;
+      --wa-in: #202c33;
+      --wa-out: #005c4b;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg-grad);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 22px;
+      background: rgba(9, 13, 28, 0.9);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-orb {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: conic-gradient(from 140deg, #38bdf8, #22c55e, #a855f7, #38bdf8);
+      display: grid; place-items: center; font-weight: 800; color: #050814;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+    }
+    .brand h1 { margin: 0; font-size: 1.15rem; letter-spacing: -0.02em; }
+    .brand small { display: block; color: var(--muted); font-size: 0.72rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    select, input, button {
+      font: inherit;
+      font-size: 0.84rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 7px 11px;
+      outline: none;
+    }
+    button { cursor: pointer; transition: transform 0.12s ease, border-color 0.15s ease; }
+    button:hover { border-color: var(--cyan); }
+    button:active { transform: scale(0.97); }
+    button.primary {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      border: none;
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.35);
+    }
+    button.emerald {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border: none;
+      font-weight: 600;
+    }
+    button.amber {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border: none;
+      color: #090d1a;
+      font-weight: 700;
+    }
+
+    main { max-width: 1480px; margin: 0 auto; padding: 16px 20px 42px; }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 900px) { .pipeline { grid-template-columns: 1fr 1fr; } }
+    .node-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .node-card:hover { border-color: var(--cyan); transform: translateY(-2px); }
+    .node-card.active {
+      border-color: var(--green);
+      box-shadow: 0 0 22px rgba(34, 197, 94, 0.22);
+    }
+    .node-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .node-title { font-weight: 700; font-size: 0.9rem; margin-top: 3px; }
+    .node-stat { font-size: 0.76rem; color: var(--cyan); margin-top: 2px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; }
+    .node-card.active .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      backdrop-filter: blur(8px);
+    }
+    .kpi .label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi .val { font-size: 1.45rem; font-weight: 800; margin-top: 2px; }
+    .kpi .sub { font-size: 0.72rem; color: var(--muted); }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.45fr 410px;
+      gap: 16px;
+      align-items: stretch;
+    }
+    @media (max-width: 1120px) { .workspace { grid-template-columns: 1fr; } }
+
+    .stage-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+    .stage-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .cam-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cam-btns button { font-size: 0.74rem; padding: 4px 9px; border-radius: 7px; }
+    .cam-btns button.on { background: rgba(56, 189, 248, 0.2); border-color: var(--cyan); color: var(--cyan); }
+
+    .canvas-wrap {
+      position: relative;
+      height: 460px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      background: radial-gradient(circle at 50% 35%, #111b38 0%, #060a16 80%);
+      cursor: grab;
+    }
+    .canvas-wrap:active { cursor: grabbing; }
+    canvas#scene3d { width: 100%; height: 100%; display: block; }
+
+    .hud-overlay {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .hud-pill {
+      background: rgba(6, 10, 22, 0.82);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .swatch { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+
+    .inspector-box {
+      position: absolute;
+      right: 12px;
+      top: 12px;
+      width: 255px;
+      background: rgba(9, 14, 29, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 0.8rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    .inspector-box h3 { margin: 0 0 4px; font-size: 0.9rem; color: var(--cyan); }
+    .inspector-row { display: flex; justify-content: space-between; margin: 3px 0; color: var(--muted); }
+    .inspector-row b { color: var(--text); }
+    .inspector-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .inspector-actions button { font-size: 0.72rem; padding: 5px 8px; flex: 1; }
+
+    .phone-dock {
+      perspective: 1100px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .phone-frame {
+      background: #0b141a;
+      border: 3px solid #26344d;
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.65), 0 0 28px rgba(34, 197, 94, 0.12);
+      display: flex;
+      flex-direction: column;
+      height: 530px;
+      transform: rotateY(-1.5deg);
+      transition: transform 0.25s ease;
+    }
+    .phone-frame:hover { transform: rotateY(0deg); }
+    .wa-topbar {
+      background: var(--wa-header);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .wa-profile { display: flex; align-items: center; gap: 9px; }
+    .wa-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, #22c55e, #0ea5e9);
+      display: grid; place-items: center; font-weight: 800; font-size: 0.82rem; color: #04120c;
+    }
+    .wa-name { font-weight: 700; font-size: 0.88rem; }
+    .wa-status { font-size: 0.7rem; color: #4ade80; }
+    .wa-persona-bar {
+      background: #111b21;
+      padding: 7px 10px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .wa-persona-bar select { flex: 1; font-size: 0.76rem; padding: 5px 8px; background: #202c33; }
+    .wa-opt-pill { font-size: 0.68rem; font-weight: 700; padding: 3px 7px; border-radius: 999px; }
+    .wa-opt-pill.in { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+    .wa-opt-pill.out { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+
+    .wa-chat {
+      flex: 1;
+      padding: 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background-color: #0b141a;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    .wa-bubble {
+      max-width: 86%;
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      line-height: 1.38;
+      animation: popIn 0.18s ease-out;
+    }
+    @keyframes popIn { from { opacity: 0; transform: translateY(6px) scale(0.97); } to { opacity: 1; transform: none; } }
+    .wa-bubble.in { align-self: flex-start; background: var(--wa-in); border-top-left-radius: 2px; }
+    .wa-bubble.out { align-self: flex-end; background: var(--wa-out); border-top-right-radius: 2px; }
+    .wa-bubble.broadcast { border-left: 3px solid var(--cyan); }
+    .wa-meta {
+      display: flex;
+      justify-content: flex-end;
+      gap: 5px;
+      font-size: 0.64rem;
+      color: rgba(255, 255, 255, 0.58);
+      margin-top: 3px;
+    }
+    .ticks { color: #53bdeb; font-weight: 700; }
+
+    .wa-quick {
+      background: #111b21;
+      padding: 6px 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .wa-quick button {
+      font-size: 0.7rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #202c33;
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+    .wa-input-row {
+      background: #202c33;
+      padding: 8px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .wa-input-row input {
+      flex: 1;
+      border-radius: 999px;
+      background: #2a3942;
+      border: none;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+    }
+    .wa-send {
+      width: 36px; height: 36px; border-radius: 50%; border: none;
+      background: #00a884; color: #051611; font-weight: 800; display: grid; place-items: center;
+    }
+
+    .voice-banner {
+      display: none;
+      margin-top: 14px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(239, 68, 68, 0.18));
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      border-radius: 14px;
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .voice-banner.show { display: flex; }
+    .wave { display: flex; align-items: center; gap: 3px; height: 22px; }
+    .wave span {
+      width: 4px; height: 8px; border-radius: 3px; background: var(--amber);
+      animation: pulseBar 0.8s infinite ease-in-out;
+    }
+    .wave span:nth-child(2) { animation-delay: 0.15s; }
+    .wave span:nth-child(3) { animation-delay: 0.3s; }
+    .wave span:nth-child(4) { animation-delay: 0.45s; }
+    @keyframes pulseBar { 0%, 100% { height: 6px; } 50% { height: 22px; } }
+
+    .tabs-card {
+      margin-top: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .tab-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .tab-bar button.active { background: rgba(56, 189, 248, 0.18); border-color: var(--cyan); color: var(--cyan); }
+    .route-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 22px;
+      background: rgba(12, 18, 36, 0.85);
+      border-bottom: 1px solid var(--border);
+    }
+    .route-nav a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.03);
+      transition: all 0.15s ease;
+    }
+    .route-nav a:hover { color: var(--cyan); border-color: var(--border); }
+    .route-nav a.active { color: var(--cyan); background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.45); }
+    .workspace.focus-3d { grid-template-columns: 1fr 340px; }
+    .workspace.focus-wa { grid-template-columns: 1fr 500px; }
+    .roi-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+    @media (max-width: 850px) { .roi-card { grid-template-columns: 1fr; } }
+    .bar-row { margin: 6px 0; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted); margin-bottom: 3px; }
+    .bar-track { height: 11px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.45s ease; }
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(4, 6, 15, 0.78);
+      backdrop-filter: blur(8px); z-index: 60; place-items: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-box {
+      width: min(620px, 100%); background: #0f162a; border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .modal-box textarea {
+      width: 100%; min-height: 120px; border-radius: 10px; border: 1px solid var(--border);
+      background: #060a16; color: #a5f3fc; font-family: monospace; font-size: 0.78rem; padding: 10px;
+    }
+    button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 2px solid var(--cyan); outline-offset: 2px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { text-align: left; padding: 8px 9px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .pill.red { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .pill.amber { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .pill.green { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .pill.purple { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; }
+    .pill.cyan { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    pre.json-view {
+      margin: 0;
+      background: #060a16;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.76rem;
+      max-height: 260px;
+      overflow: auto;
+      color: #a5f3fc;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo-orb">EG</div>
+      <div>
+        <h1>ExpiryGuard 3D Command Center</h1>
+        <small>Kipps CMS + WhatsApp Agent (EN/HI/TE) + Kipps Voice + n8n</small>
+      </div>
+    </div>
+    <div class="controls">
+      <select id="storeFilter" aria-label="Filter by store" onchange="refreshAll()">
+        <option value="">All Stores (Pharmacy · Kirana · Bakery)</option>
+        <option value="store-pharma-01">Sri Sai Medicals (Pharmacy)</option>
+        <option value="store-kirana-01">Lakshmi Kirana &amp; General</option>
+        <option value="store-bakery-01">OvenFresh Neighbourhood Bakery</option>
+      </select>
+      <input type="date" id="simDate" aria-label="Simulation date" value="2026-12-12" onchange="refreshAll()" />
+      <button class="emerald" aria-label="Upload owner CSV or invoice" onclick="openCsvModal()">+ Owner CSV / Invoice</button>
+      <button class="primary" aria-label="Run daily expiry check" onclick="runDailyCheck()">Run Daily Check (n8n)</button>
+    </div>
+  </header>
+  <nav class="route-nav" id="routeNav">
+    <a href="/dashboard" onclick="return navigateRoute('/dashboard')">/dashboard</a>
+    <a href="/3d-twin" onclick="return navigateRoute('/3d-twin')">/3d-twin</a>
+    <a href="/whatsapp" onclick="return navigateRoute('/whatsapp')">/whatsapp</a>
+    <a href="/n8n" onclick="return navigateRoute('/n8n')">/n8n</a>
+    <a href="/voice" onclick="return navigateRoute('/voice')">/voice</a>
+    <a href="/inventory" onclick="return navigateRoute('/inventory')">/inventory</a>
+    <a href="/escalations" onclick="return navigateRoute('/escalations')">/escalations</a>
+    <a href="/contacts" onclick="return navigateRoute('/contacts')">/contacts</a>
+    <a href="/endpoints" onclick="return navigateRoute('/endpoints')">/endpoints</a>
+  </nav>
+
+  <main>
+    <section class="pipeline">
+      <div class="node-card active" id="pipe-save" onclick="switchTab('inventory')">
+        <div class="node-top"><span>Step 1 · SAVE</span><span class="dot"></span></div>
+        <div class="node-title">Kipps CMS &amp; Contacts</div>
+        <div class="node-stat" id="pipeSaveStat">Synced stock &amp; consent</div>
+      </div>
+      <div class="node-card" id="pipe-action" onclick="switchTab('logs')">
+        <div class="node-top"><span>Step 2 · ACTION</span><span class="dot"></span></div>
+        <div class="node-title">n8n Expiry Decision Engine</div>
+        <div class="node-stat" id="pipeActionStat">Click Run Daily Check</div>
+      </div>
+      <div class="node-card" id="pipe-wa" onclick="switchTab('customers')">
+        <div class="node-top"><span>Step 3 · WHATSAPP</span><span class="dot"></span></div>
+        <div class="node-title">Kipps WhatsApp Agent</div>
+        <div class="node-stat" id="pipeWaStat">EN · हिंदी · తెలుగు ready</div>
+      </div>
+      <div class="node-card" id="pipe-follow" onclick="switchTab('escalations')">
+        <div class="node-top"><span>Step 4 · FOLLOW-UP</span><span class="dot"></span></div>
+        <div class="node-title">Orders, Escalations &amp; Voice</div>
+        <div class="node-stat" id="pipeFollowStat">0 escalations · 0 calls</div>
+      </div>
+    </section>
+
+    <section class="kpis">
+      <div class="kpi"><div class="label">Active Near-Expiry SKUs</div><div class="val" id="kpiSkus">-</div><div class="sub">Across 3 store categories</div></div>
+      <div class="kpi"><div class="label">Orders Recovered</div><div class="val" id="kpiOrders">0</div><div class="sub">Atomic Kipps CMS stock sync</div></div>
+      <div class="kpi"><div class="label">Revenue Saved</div><div class="val" id="kpiRevenue" style="color:var(--green)">₹0</div><div class="sub">Protected margin + returns</div></div>
+      <div class="kpi"><div class="label">Expired Med Guardrail</div><div class="val" style="color:var(--red)">100%</div><div class="sub">Zero expired sales permitted</div></div>
+      <div class="kpi"><div class="label">Credits Remaining</div><div class="val" id="kpiCredits" style="color:var(--cyan)">1000</div><div class="sub">Out of 1,000 hackathon budget</div></div>
+    </section>
+
+    <section class="roi-card" aria-label="Before vs After Sell-Through ROI">
+      <div>
+        <div style="font-size:0.86rem;font-weight:700;margin-bottom:6px;">Near-Expiry Sell-Through: Before vs. After ExpiryGuard</div>
+        <div class="bar-row">
+          <div class="bar-label"><span>Baseline (Without ExpiryGuard)</span><b id="roiBasePct">0%</b></div>
+          <div class="bar-track"><div class="bar-fill" id="roiBaseBar" style="width:0%;background:#64748b;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>With ExpiryGuard (WhatsApp + Rx Returns)</span><b id="roiAfterPct" style="color:#4ade80;">0%</b></div>
+          <div class="bar-track"><div class="bar-fill" id="roiAfterBar" style="width:0%;background:linear-gradient(90deg,#22c55e,#38bdf8);"></div></div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-around;gap:12px;text-align:center;">
+        <div>
+          <div class="label" style="font-size:0.7rem;color:var(--muted);text-transform:uppercase;">Net ₹ Saved vs Baseline</div>
+          <div id="roiNetSaved" style="font-size:1.5rem;font-weight:800;color:#4ade80;">₹0</div>
+        </div>
+        <div>
+          <div class="label" style="font-size:0.7rem;color:var(--muted);text-transform:uppercase;">Rx Distributor Returns</div>
+          <div id="roiDistRet" style="font-size:1.5rem;font-weight:800;color:#c084fc;">₹0</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="voice-banner" id="voiceBanner">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="wave"><span></span><span></span><span></span><span></span></div>
+        <div>
+          <b style="color:#fcd34d">Kipps Voice Agent Outbound Call Active (&lt;48h High-Value Unacknowledged)</b>
+          <div id="voiceScript" style="font-size:0.8rem;color:var(--text);margin-top:2px;"></div>
+        </div>
+      </div>
+      <button class="amber" onclick="acknowledgeViaVoice()">Answer Call &amp; Press ACK</button>
+    </section>
+
+    <section class="workspace" style="margin-top:14px;">
+      <div class="stage-panel">
+        <div class="stage-head">
+          <div>
+            <b style="font-size:0.98rem;">3D Store Inventory Twin</b>
+            <span style="font-size:0.76rem;color:var(--muted);margin-left:8px;">Drag to orbit · Scroll to zoom · Click any 3D box</span>
+          </div>
+          <div class="cam-btns">
+            <button class="on" id="cam-all" onclick="setCamera('all')">Overview</button>
+            <button id="cam-pharma" onclick="setCamera('store-pharma-01')">Pharmacy</button>
+            <button id="cam-kirana" onclick="setCamera('store-kirana-01')">Kirana</button>
+            <button id="cam-bakery" onclick="setCamera('store-bakery-01')">Bakery</button>
+            <button id="btnOrbit" class="on" onclick="toggleOrbit()">Auto-Orbit: ON</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="scene3d"></canvas>
+
+          <div class="inspector-box" id="inspectorBox">
+            <h3 id="insName">Click a 3D Product Box</h3>
+            <div class="inspector-row"><span>SKU / Batch</span><b id="insSku">-</b></div>
+            <div class="inspector-row"><span>Days Left</span><b id="insDays">-</b></div>
+            <div class="inspector-row"><span>Stock Qty</span><b id="insQty">-</b></div>
+            <div class="inspector-row"><span>MRP / Margin</span><b id="insMrp">-</b></div>
+            <div class="inspector-row"><span>Strategy</span><b id="insStrat">-</b></div>
+            <div class="inspector-actions" id="insActions">
+              <button onclick="inspectAction('offer')">Test Order</button>
+              <button onclick="inspectAction('ack')">Owner ACK</button>
+            </div>
+          </div>
+
+          <div class="hud-overlay">
+            <div class="hud-pill"><span class="swatch" style="background:#ef4444"></span>Expired (Blocked)</div>
+            <div class="hud-pill"><span class="swatch" style="background:#a855f7"></span>Rx Distributor Return</div>
+            <div class="hud-pill"><span class="swatch" style="background:#f59e0b"></span>&lt;48h Flash / Voice</div>
+            <div class="hud-pill"><span class="swatch" style="background:#22c55e"></span>Promo / Healthy</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phone-dock">
+        <div class="phone-frame">
+          <div class="wa-topbar">
+            <div class="wa-profile">
+              <div class="wa-avatar">EG</div>
+              <div>
+                <div class="wa-name">ExpiryGuard · Kipps WA</div>
+                <div class="wa-status" id="waTyping">online · official business agent</div>
+              </div>
+            </div>
+            <span class="pill cyan" id="waLangBadge">TE</span>
+          </div>
+
+          <div class="wa-persona-bar">
+            <select id="senderPhone" onchange="onPersonaChange()">
+              <option value="+919900000201">Padma (Customer · TE · Kirana)</option>
+              <option value="+919900000302">Rahul (Customer · HI · Bakery)</option>
+              <option value="+919900000101">Sunita (Customer · HI · Pharmacy)</option>
+              <option value="+919900000102">Arjun (Customer · EN · Pharmacy)</option>
+              <option value="+919900000202">Vikram (Customer · TE · Kirana)</option>
+              <option value="+919900000203">Kiran (Opted-Out · HI · Kirana)</option>
+              <option value="+919800000001">Ramesh (Owner · Pharmacy)</option>
+              <option value="+919800000002">Srinivas (Owner · Kirana)</option>
+              <option value="+919800000003">Anita (Owner · Bakery)</option>
+            </select>
+            <span class="wa-opt-pill in" id="waOptPill">OPTED-IN</span>
+          </div>
+
+          <div class="wa-chat" id="chatBox">
+            <div class="wa-bubble in">
+              Namaste! Welcome to <b>ExpiryGuard</b> on Kipps WhatsApp Agent. Click <b>Run Daily Check</b> to broadcast multilingual offers, or test replies below.
+              <div class="wa-meta">09:00 <span class="ticks">✓✓</span></div>
+            </div>
+          </div>
+
+          <div class="wa-quick">
+            <button onclick="sendQuick('3 dahi కావాలి delivery')">3 dahi కావాలి delivery</button>
+            <button onclick="sendQuick('हाँ 2 puff pickup')">हाँ 2 puff pickup</button>
+            <button onclick="sendQuick('रोकें STOP')">STOP / रोकें</button>
+            <button onclick="sendQuick('The packet was damaged, refund please')">Complaint</button>
+            <button onclick="sendQuick('CONFIRM')">Owner CONFIRM</button>
+            <button onclick="sendQuick('ACK')">Owner ACK</button>
+            <button onclick="sendQuick('REPORT')">REPORT</button>
+          </div>
+
+          <div class="wa-input-row">
+            <input id="chatText" placeholder="Message in EN, हिंदी, or తెలుగు..." onkeydown="if(event.key==='Enter') sendMessage()" />
+            <button class="wa-send" onclick="sendMessage()">➤</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tabs-card">
+      <div class="tab-bar">
+        <button class="active" id="tab-btn-inventory" onclick="switchTab('inventory')">Kipps CMS Inventory &amp; Decisions</button>
+        <button id="tab-btn-escalations" onclick="switchTab('escalations')">Human Escalations &amp; Orders</button>
+        <button id="tab-btn-customers" onclick="switchTab('customers')">Contacts &amp; Consent Matrix</button>
+        <button id="tab-btn-logs" onclick="switchTab('logs')">Raw Kipps API &amp; n8n Telemetry</button>
+        <button id="tab-btn-endpoints" onclick="switchTab('endpoints')">REST Endpoints Explorer</button>
+      </div>
+
+      <div id="tab-inventory">
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Product</th><th>Store</th><th>Expiry</th><th>Qty</th><th>MRP / Margin</th><th>Strategy &amp; Safety</th></tr></thead>
+            <tbody id="invBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-escalations" style="display:none;">
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Type</th><th>Store</th><th>Summary / Action</th><th>Status</th></tr></thead>
+            <tbody id="escBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-customers" style="display:none;">
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Customer</th><th>Phone</th><th>Lang</th><th>Segments</th><th>Consent Status</th></tr></thead>
+            <tbody id="custBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-logs" style="display:none;">
+        <pre class="json-view" id="rawTelemetry">Run daily check or send a WhatsApp message to inspect live Kipps API payloads.</pre>
+      </div>
+
+      <div id="tab-endpoints" style="display:none;">
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Method</th><th>Endpoint</th><th>Purpose</th><th>Open / Test</th></tr></thead>
+            <tbody id="endpointsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="csvModal" role="dialog" aria-modal="true" aria-label="Upload Stock CSV">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <b>Owner Stock Upload (CSV / Extracted Invoice Batch)</b>
+        <button onclick="closeCsvModal()" aria-label="Close modal">✕</button>
+      </div>
+      <div style="font-size:0.78rem;color:var(--muted);">
+        Upload a <code>.csv</code> file or edit rows below. Extracted items are staged for Owner <b>CONFIRM</b> in WhatsApp before syncing to Kipps CMS &amp; 3D shelf.
+      </div>
+      <input type="file" accept=".csv,text/csv" onchange="loadCsvFile(event)" aria-label="Choose CSV file" />
+      <textarea id="csvInput" aria-label="CSV stock rows">sku,name,category,batch_no,expiry_date,qty,cost_price_inr,mrp_inr,daily_velocity,tags
+KIR-MILK-1L,Toned Fresh Milk 1L,dairy,MK77,2026-12-14,20,48,64,4,dairy
+KIR-BREAD-400,Whole Wheat Bread,bakery,BR19,2026-12-14,12,30,45,3,bakery</textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button onclick="closeCsvModal()">Cancel</button>
+        <button class="emerald" onclick="submitCsvUpload()">Stage to Kipps WhatsApp for CONFIRM</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let state = {
+      inventory: [],
+      decisionsByItem: {},
+      customers: [],
+      orders: [],
+      escalations: [],
+      dispatchLogs: [],
+      voiceCalls: [],
+      selectedItemId: null,
+      particles: []
+    };
+
+    const STORE_META = {
+      "store-pharma-01": { name: "Sri Sai Medicals", xOffset: -230, label: "PHARMACY" },
+      "store-kirana-01": { name: "Lakshmi Kirana", xOffset: 0, label: "KIRANA" },
+      "store-bakery-01": { name: "OvenFresh Bakery", xOffset: 230, label: "BAKERY" }
+    };
+
+    const canvas = document.getElementById("scene3d");
+    const ctx = canvas.getContext("2d");
+    const cam = { yaw: -0.45, pitch: 0.42, zoom: 1.05, targetX: 0, autoOrbit: true, dragging: false, lx: 0, ly: 0 };
+    let projectedBoxes = [];
+    let hoveredItemId = null;
+
+    function resizeCanvas() {
+      const wrap = document.getElementById("canvasWrap");
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = wrap.clientWidth * dpr;
+      canvas.height = wrap.clientHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    canvas.addEventListener("mousedown", e => {
+      cam.dragging = true; cam.lx = e.clientX; cam.ly = e.clientY;
+    });
+    window.addEventListener("mouseup", () => cam.dragging = false);
+    window.addEventListener("mousemove", e => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      if (cam.dragging) {
+        cam.yaw += (e.clientX - cam.lx) * 0.008;
+        cam.pitch = Math.max(0.12, Math.min(1.15, cam.pitch + (e.clientY - cam.ly) * 0.006));
+        cam.lx = e.clientX; cam.ly = e.clientY;
+        cam.autoOrbit = false;
+        document.getElementById("btnOrbit").classList.remove("on");
+        document.getElementById("btnOrbit").textContent = "Auto-Orbit: OFF";
+      } else {
+        let hit = null;
+        for (let i = projectedBoxes.length - 1; i >= 0; i--) {
+          const b = projectedBoxes[i];
+          if (mx >= b.minX && mx <= b.maxX && my >= b.minY && my <= b.maxY) {
+            hit = b.item.item_id;
+            break;
+          }
+        }
+        hoveredItemId = hit;
+        canvas.style.cursor = hit ? "pointer" : (cam.dragging ? "grabbing" : "grab");
+      }
+    });
+    canvas.addEventListener("click", e => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      for (let i = projectedBoxes.length - 1; i >= 0; i--) {
+        const b = projectedBoxes[i];
+        if (mx >= b.minX && mx <= b.maxX && my >= b.minY && my <= b.maxY) {
+          selectItem(b.item.item_id);
+          spawnParticles(b.cx, b.cy, b.color);
+          break;
+        }
+      }
+    });
+    canvas.addEventListener("wheel", e => {
+      e.preventDefault();
+      cam.zoom = Math.max(0.65, Math.min(2.0, cam.zoom - e.deltaY * 0.001));
+    }, { passive: false });
+
+    function setCamera(mode) {
+      document.querySelectorAll(".cam-btns button").forEach(b => { if (b.id !== "btnOrbit") b.classList.remove("on"); });
+      if (mode === "all") {
+        cam.targetX = 0; cam.zoom = 1.05; cam.yaw = -0.42;
+        document.getElementById("cam-all").classList.add("on");
+      } else {
+        cam.targetX = STORE_META[mode].xOffset;
+        cam.zoom = 1.45; cam.yaw = -0.18;
+        const map = { "store-pharma-01": "cam-pharma", "store-kirana-01": "cam-kirana", "store-bakery-01": "cam-bakery" };
+        document.getElementById(map[mode]).classList.add("on");
+      }
+    }
+
+    function toggleOrbit() {
+      cam.autoOrbit = !cam.autoOrbit;
+      const btn = document.getElementById("btnOrbit");
+      btn.classList.toggle("on", cam.autoOrbit);
+      btn.textContent = cam.autoOrbit ? "Auto-Orbit: ON" : "Auto-Orbit: OFF";
+    }
+
+    function project3D(x, y, z) {
+      const rx = x - cam.targetX;
+      const cosY = Math.cos(cam.yaw), sinY = Math.sin(cam.yaw);
+      const x1 = rx * cosY - z * sinY;
+      const z1 = rx * sinY + z * cosY;
+
+      const cosP = Math.cos(cam.pitch), sinP = Math.sin(cam.pitch);
+      const y2 = y * cosP - z1 * sinP;
+      const z2 = y * sinP + z1 * cosP;
+
+      const fov = 720 * cam.zoom;
+      const dist = 760 + z2;
+      const scale = fov / Math.max(120, dist);
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      return { sx: w * 0.44 + x1 * scale, sy: h * 0.56 - y2 * scale, depth: dist, scale };
+    }
+
+    function spawnParticles(sx, sy, color) {
+      for (let i = 0; i < 18; i++) {
+        const ang = (Math.PI * 2 * i) / 18;
+        const spd = 1.5 + Math.random() * 3.2;
+        state.particles.push({ x: sx, y: sy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1, life: 1, color });
+      }
+    }
+
+    function itemColor(item, d) {
+      if (d <= 0) return { top: "#f87171", left: "#dc2626", right: "#991b1b", glow: "#ef4444" };
+      if (item.is_medicine && item.prescription_required) return { top: "#c084fc", left: "#9333ea", right: "#6b21a8", glow: "#a855f7" };
+      if (d <= 2) return { top: "#fbbf24", left: "#d97706", right: "#92400e", glow: "#f59e0b" };
+      return { top: "#4ade80", left: "#16a34a", right: "#14532d", glow: "#22c55e" };
+    }
+
+    function drawBox3D(cx, cy, cz, w, h, d, colors, highlight, pulse) {
+      const hw = w / 2, hd = d / 2;
+      const pts = [
+        project3D(cx - hw, cy, cz - hd),
+        project3D(cx + hw, cy, cz - hd),
+        project3D(cx + hw, cy, cz + hd),
+        project3D(cx - hw, cy, cz + hd),
+        project3D(cx - hw, cy + h, cz - hd),
+        project3D(cx + hw, cy + h, cz - hd),
+        project3D(cx + hw, cy + h, cz + hd),
+        project3D(cx - hw, cy + h, cz + hd)
+      ];
+      const avgDepth = pts.reduce((s, p) => s + p.depth, 0) / 8;
+      return {
+        avgDepth,
+        draw: () => {
+          const poly = (idxs, fill, stroke) => {
+            ctx.beginPath();
+            ctx.moveTo(pts[idxs[0]].sx, pts[idxs[0]].sy);
+            for (let k = 1; k < idxs.length; k++) ctx.lineTo(pts[idxs[k]].sx, pts[idxs[k]].sy);
+            ctx.closePath();
+            ctx.fillStyle = fill;
+            ctx.fill();
+            if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = highlight ? 2 : 1; ctx.stroke(); }
+          };
+          const stroke = highlight ? "#38bdf8" : (pulse ? colors.glow : "rgba(255,255,255,0.16)");
+          poly([0, 1, 5, 4], colors.right, stroke);
+          poly([1, 2, 6, 5], colors.left, stroke);
+          poly([3, 2, 6, 7], colors.left, stroke);
+          poly([0, 3, 7, 4], colors.right, stroke);
+          poly([4, 5, 6, 7], colors.top, stroke);
+
+          const xs = pts.map(p => p.sx), ys = pts.map(p => p.sy);
+          return {
+            minX: Math.min(...xs), maxX: Math.max(...xs),
+            minY: Math.min(...ys), maxY: Math.max(...ys),
+            cx: (Math.min(...xs) + Math.max(...xs)) / 2,
+            cy: (Math.min(...ys) + Math.max(...ys)) / 2
+          };
+        }
+      };
+    }
+
+    function render3D(time) {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+      if (cam.autoOrbit) cam.yaw += 0.0025;
+
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.11)";
+      ctx.lineWidth = 1;
+      for (let gx = -360; gx <= 360; gx += 60) {
+        const a = project3D(gx, -40, -180), b = project3D(gx, -40, 180);
+        ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+      }
+      for (let gz = -180; gz <= 180; gz += 60) {
+        const a = project3D(-360, -40, gz), b = project3D(360, -40, gz);
+        ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+      }
+
+      const drawables = [];
+      Object.entries(STORE_META).forEach(([sid, meta]) => {
+        const rack = drawBox3D(meta.xOffset, -40, 0, 175, 16, 125, {
+          top: "#1e293b", left: "#0f172a", right: "#0b1120", glow: "#38bdf8"
+        }, false, false);
+        drawables.push({ depth: rack.avgDepth + 20, fn: () => {
+          rack.draw();
+          const lbl = project3D(meta.xOffset, -45, 82);
+          ctx.fillStyle = "#7dd3fc";
+          ctx.font = "700 11px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(meta.label, lbl.sx, lbl.sy);
+        }});
+      });
+
+      const grouped = { "store-pharma-01": [], "store-kirana-01": [], "store-bakery-01": [] };
+      state.inventory.forEach(it => { if (grouped[it.store_id]) grouped[it.store_id].push(it); });
+
+      const nextHitBoxes = [];
+      Object.entries(grouped).forEach(([sid, items]) => {
+        const baseX = STORE_META[sid].xOffset;
+        items.forEach((item, idx) => {
+          const col = idx % 2;
+          const row = Math.floor(idx / 2);
+          const x = baseX + (col === 0 ? -42 : 42);
+          const z = -34 + row * 52;
+          const d = daysLeft(item.expiry_date);
+          const height = Math.max(18, Math.min(82, 16 + item.qty * 2.1));
+          const colors = itemColor(item, d);
+          const isSel = state.selectedItemId === item.item_id || hoveredItemId === item.item_id;
+          const pulse = d <= 2 && ((Math.sin(time * 0.007) + 1) * 0.5) > 0.5;
+          const box = drawBox3D(x, -24, z, 48, height, 38, colors, isSel, pulse);
+
+          drawables.push({
+            depth: box.avgDepth,
+            fn: () => {
+              const bounds = box.draw();
+              nextHitBoxes.push({ ...bounds, item, color: colors.glow });
+              const topP = project3D(x, -24 + height + 10, z);
+              ctx.fillStyle = "#eef3ff";
+              ctx.font = "600 10px Inter, sans-serif";
+              ctx.textAlign = "center";
+              ctx.fillText(`${item.qty}x`, topP.sx, topP.sy);
+            }
+          });
+        });
+      });
+
+      drawables.sort((a, b) => b.depth - a.depth);
+      drawables.forEach(d => d.fn());
+      projectedBoxes = nextHitBoxes;
+
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.life -= 0.028;
+        if (p.life <= 0) { state.particles.splice(i, 1); continue; }
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      requestAnimationFrame(render3D);
+    }
+    requestAnimationFrame(render3D);
+
+    function daysLeft(expiryIso) {
+      const today = new Date(document.getElementById("simDate").value + "T00:00:00");
+      const exp = new Date(expiryIso + "T00:00:00");
+      return Math.round((exp - today) / 86400000);
+    }
+
+    function selectItem(itemId) {
+      state.selectedItemId = itemId;
+      const item = state.inventory.find(i => i.item_id === itemId);
+      if (!item) return;
+      const d = daysLeft(item.expiry_date);
+      const dec = state.decisionsByItem[itemId];
+      document.getElementById("insName").textContent = item.name;
+      document.getElementById("insSku").textContent = `${item.sku} · ${item.batch_no}`;
+      document.getElementById("insDays").textContent = `${d} day(s)`;
+      document.getElementById("insQty").textContent = `${item.qty} units`;
+      document.getElementById("insMrp").textContent = `₹${item.mrp_inr} (${Math.round(((item.mrp_inr - item.cost_price_inr) / item.mrp_inr) * 100)}%)`;
+      document.getElementById("insStrat").textContent = dec ? `${dec.strategy} (${dec.discount_pct}% off)` : "Pending check";
+    }
+
+    async function inspectAction(kind) {
+      if (!state.selectedItemId) return;
+      const item = state.inventory.find(i => i.item_id === state.selectedItemId);
+      if (!item) return;
+      if (kind === "ack") {
+        const ownerMap = { "store-pharma-01": "+919800000001", "store-kirana-01": "+919800000002", "store-bakery-01": "+919800000003" };
+        document.getElementById("senderPhone").value = ownerMap[item.store_id];
+        onPersonaChange();
+        await sendQuick("ACK");
+      } else {
+        const cust = state.customers.find(c => c.store_id === item.store_id && c.opted_in);
+        if (cust) {
+          document.getElementById("senderPhone").value = cust.phone;
+          onPersonaChange();
+          const token = item.name.split(" ")[0].toLowerCase();
+          await sendQuick(`1 ${token} pickup`);
+        }
+      }
+    }
+
+    async function refreshAll() {
+      const storeId = document.getElementById("storeFilter").value;
+      const simDate = document.getElementById("simDate").value;
+      const qs = storeId ? `?store_id=${encodeURIComponent(storeId)}` : "";
+
+      const [invRes, repRes, logRes, roiRes] = await Promise.all([
+        fetch(`/api/v1/cms/inventory${qs}`).then(r => r.json()),
+        fetch(`/api/v1/reports/weekly${qs ? qs + "&" : "?"}date=${simDate}`).then(r => r.json()),
+        fetch("/api/v1/kipps/logs").then(r => r.json()),
+        fetch(`/api/v1/simulation/roi${qs ? qs + "&" : "?"}date=${simDate}`).then(r => r.json())
+      ]);
+
+      state.inventory = invRes.items;
+      state.customers = logRes.customers;
+      state.orders = logRes.orders;
+      state.escalations = logRes.escalations;
+      state.dispatchLogs = logRes.dispatch_logs;
+
+      document.getElementById("kpiSkus").textContent = repRes.near_expiry_active_skus;
+      document.getElementById("kpiOrders").textContent = repRes.orders_count;
+      document.getElementById("kpiRevenue").textContent = `₹${repRes.revenue_recovered_inr}`;
+      document.getElementById("kpiCredits").textContent = repRes.credits_remaining;
+      document.getElementById("pipeSaveStat").textContent = `${invRes.count} batches · ${state.customers.filter(c => c.opted_in).length} opted-in`;
+
+      document.getElementById("roiBasePct").textContent = `${roiRes.baseline_sell_through_pct}%`;
+      document.getElementById("roiBaseBar").style.width = `${Math.min(100, roiRes.baseline_sell_through_pct)}%`;
+      document.getElementById("roiAfterPct").textContent = `${roiRes.after_sell_through_pct}%`;
+      document.getElementById("roiAfterBar").style.width = `${Math.min(100, roiRes.after_sell_through_pct)}%`;
+      document.getElementById("roiNetSaved").textContent = `₹${roiRes.net_inr_saved}`;
+      document.getElementById("roiDistRet").textContent = `₹${roiRes.distributor_return_inr}`;
+
+      renderTables();
+      await onPersonaChange();
+      if (!state.selectedItemId && state.inventory.length) selectItem(state.inventory[0].item_id);
+    }
+
+    function renderTables() {
+      document.getElementById("invBody").innerHTML = state.inventory.map(item => {
+        const d = daysLeft(item.expiry_date);
+        const dec = state.decisionsByItem[item.item_id];
+        let expPill = `<span class="pill green">${d}d left</span>`;
+        if (d <= 0) expPill = `<span class="pill red">EXPIRED (${d}d)</span>`;
+        else if (d <= 2) expPill = `<span class="pill amber">${d}d (&lt;48h)</span>`;
+
+        let pol = dec ? `<span class="pill cyan">${dec.strategy}</span>` : `<span class="pill">Ready</span>`;
+        if (d <= 0 && item.is_medicine) pol = `<span class="pill red">BLOCKED · Safe Disposal</span>`;
+        else if (item.is_medicine && item.prescription_required) pol = `<span class="pill purple">Rx Lock · Distributor Return</span>`;
+        else if (dec && dec.can_offer_to_customers) pol = `<span class="pill green">${dec.discount_pct}% OFF → ₹${dec.offer_price_inr}</span>`;
+
+        return `<tr style="cursor:pointer" onclick="selectItem('${item.item_id}')">
+          <td><b>${item.name}</b><br><span style="color:var(--muted);font-size:0.74rem">${item.sku} · Batch ${item.batch_no}</span></td>
+          <td>${STORE_META[item.store_id]?.name || item.store_id}</td>
+          <td>${expPill}</td>
+          <td><b>${item.qty}</b></td>
+          <td>₹${item.mrp_inr}</td>
+          <td>${pol}</td>
+        </tr>`;
+      }).join("");
+
+      const escRows = state.escalations.map(e => `<tr>
+        <td><span class="pill red">${e.reason}</span></td>
+        <td>${STORE_META[e.store_id]?.name || e.store_id}</td>
+        <td>${e.summary}</td>
+        <td>${e.acknowledged ? '<span class="pill green">ACK</span>' : '<span class="pill amber">Pending</span>'}</td>
+      </tr>`);
+      const ordRows = state.orders.map(o => `<tr>
+        <td><span class="pill green">ORDER (${o.fulfillment})</span></td>
+        <td>${STORE_META[o.store_id]?.name || o.store_id}</td>
+        <td>${o.qty}x ${o.item_id} · ₹${o.total_inr} (${o.language.toUpperCase()})</td>
+        <td><span class="pill green">Confirmed</span></td>
+      </tr>`);
+      document.getElementById("escBody").innerHTML = [...escRows, ...ordRows].join("") || '<tr><td colspan="4" style="color:var(--muted)">No orders or escalations yet.</td></tr>';
+
+      document.getElementById("custBody").innerHTML = state.customers.map(c => `<tr>
+        <td><b>${c.name}</b></td>
+        <td>${c.phone}</td>
+        <td><span class="pill cyan">${c.preferred_lang.toUpperCase()}</span></td>
+        <td>${c.segments.join(", ")}</td>
+        <td>${c.opted_in ? '<span class="pill green">OPTED-IN</span>' : '<span class="pill red">OPTED-OUT (STOP)</span>'}</td>
+      </tr>`).join("");
+
+      document.getElementById("rawTelemetry").textContent = JSON.stringify({
+        dispatch_logs: state.dispatchLogs.slice(-12),
+        orders: state.orders,
+        escalations: state.escalations
+      }, null, 2);
+    }
+
+    async function runDailyCheck() {
+      const storeId = document.getElementById("storeFilter").value || null;
+      const simDate = document.getElementById("simDate").value;
+      const res = await fetch("/api/v1/daily-check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ date: simDate, store_id: storeId })
+      }).then(r => r.json());
+
+      res.decisions.forEach(d => { state.decisionsByItem[d.item_id] = d; });
+      state.voiceCalls = res.voice_calls || [];
+
+      document.getElementById("pipe-action").classList.add("active");
+      document.getElementById("pipe-wa").classList.add("active");
+      document.getElementById("pipe-follow").classList.add("active");
+      document.getElementById("pipeActionStat").textContent = `${res.evaluated_count} SKUs evaluated`;
+      document.getElementById("pipeWaStat").textContent = `${res.offers_sent_count} WA offers sent`;
+      document.getElementById("pipeFollowStat").textContent = `${res.escalations_count} escalations · ${res.voice_calls_count} Voice calls`;
+
+      const vb = document.getElementById("voiceBanner");
+      if (res.voice_calls_count > 0) {
+        const call = res.voice_calls[0];
+        const top = call.items[0];
+        document.getElementById("voiceScript").textContent =
+          `Calling ${STORE_META[call.store_id]?.name}: "${top.item_name} (${top.qty} units, ₹${top.at_risk_mrp_inr}) expires in ${top.days_left}d. Action: ${top.suggested_action}"`;
+        vb.classList.add("show");
+      } else {
+        vb.classList.remove("show");
+      }
+
+      const selectedPhone = document.getElementById("senderPhone").value;
+      const matchingOffers = (res.offers_sent || []).filter(o => o.phone === selectedPhone);
+      if (matchingOffers.length) {
+        matchingOffers.forEach(o => {
+          const item = state.inventory.find(i => i.item_id === o.item_id);
+          const msg = o.lang === "te"
+            ? `నమస్కారం! <b>${item.name}</b> పై <b>${o.discount_pct}% తగ్గింపు</b> — ₹${o.offer_price_inr}. ఆర్డర్ కోసం '2 ${item.name.split(" ")[0].toLowerCase()} pickup/delivery' పంపండి.`
+            : (o.lang === "hi"
+              ? `नमस्ते! <b>${item.name}</b> पर <b>${o.discount_pct}% छूट</b> — ₹${o.offer_price_inr}। ऑर्डर के लिए '2 ${item.name.split(" ")[0].toLowerCase()} pickup/delivery' लिखें।`
+              : `Hi! Fresh offer on <b>${item.name}</b>: <b>${o.discount_pct}% OFF</b> at ₹${o.offer_price_inr}. Reply '2 ${item.name.split(" ")[0].toLowerCase()} pickup/delivery'.`);
+          appendWaBubble(msg, "in", true);
+        });
+      } else {
+        appendWaBubble(`Daily check complete: ${res.offers_sent_count} offers sent, ${res.escalations_count} escalations, ${res.voice_calls_count} Kipps Voice calls.`, "in", true);
+      }
+
+      await refreshAll();
+    }
+
+    async function acknowledgeViaVoice() {
+      if (!state.voiceCalls.length) return;
+      const sid = state.voiceCalls[0].store_id;
+      const ownerMap = { "store-pharma-01": "+919800000001", "store-kirana-01": "+919800000002", "store-bakery-01": "+919800000003" };
+      document.getElementById("senderPhone").value = ownerMap[sid];
+      onPersonaChange();
+      await sendQuick("ACK");
+      document.getElementById("voiceBanner").classList.remove("show");
+    }
+
+    function openCsvModal() {
+      document.getElementById("csvModal").classList.add("open");
+    }
+    function closeCsvModal() {
+      document.getElementById("csvModal").classList.remove("open");
+    }
+    function loadCsvFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { document.getElementById("csvInput").value = reader.result; };
+      reader.readAsText(file);
+    }
+    async function submitCsvUpload() {
+      const storeId = document.getElementById("storeFilter").value || "store-kirana-01";
+      const csv = document.getElementById("csvInput").value;
+      const res = await fetch("/api/v1/cms/upload-csv", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ store_id: storeId, csv })
+      }).then(r => r.json());
+      if (!res.ok) {
+        alert(res.detail || res.error || "Invalid CSV");
+        return;
+      }
+      closeCsvModal();
+      const ownerMap = { "store-pharma-01": "+919800000001", "store-kirana-01": "+919800000002", "store-bakery-01": "+919800000003" };
+      document.getElementById("senderPhone").value = ownerMap[storeId];
+      await refreshAll();
+    }
+
+    async function onPersonaChange() {
+      const phone = document.getElementById("senderPhone").value;
+      const cust = state.customers.find(c => c.phone === phone);
+      const badge = document.getElementById("waLangBadge");
+      const opt = document.getElementById("waOptPill");
+      if (cust) {
+        badge.textContent = cust.preferred_lang.toUpperCase();
+        opt.textContent = cust.opted_in ? "OPTED-IN" : "STOPPED";
+        opt.className = `wa-opt-pill ${cust.opted_in ? "in" : "out"}`;
+      } else {
+        badge.textContent = "OWNER";
+        opt.textContent = "ADMIN";
+        opt.className = "wa-opt-pill in";
+      }
+      const chatData = await fetch(`/api/v1/kipps/chat?phone=${encodeURIComponent(phone)}`).then(r => r.json());
+      const box = document.getElementById("chatBox");
+      if (chatData.messages && chatData.messages.length) {
+        box.innerHTML = chatData.messages.map(m => {
+          const t = (m.timestamp || "").slice(11, 16) || "now";
+          return `<div class="wa-bubble ${m.direction}${m.is_broadcast ? " broadcast" : ""}">${m.text}<div class="wa-meta">${t}${m.direction === "out" ? ' <span class="ticks">✓✓</span>' : ""}</div></div>`;
+        }).join("");
+      } else {
+        box.innerHTML = `<div class="wa-bubble in">Namaste! Persisted Kipps WhatsApp chat for <b>${phone}</b>. Click <b>Run Daily Check</b> or send a message below.<div class="wa-meta">ready <span class="ticks">✓✓</span></div></div>`;
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function appendWaBubble(html, dir, isBroadcast = false) {
+      const box = document.getElementById("chatBox");
+      const div = document.createElement("div");
+      div.className = `wa-bubble ${dir}${isBroadcast ? " broadcast" : ""}`;
+      const now = new Date().toTimeString().slice(0, 5);
+      div.innerHTML = `${html}<div class="wa-meta">${now}${dir === "out" ? ' <span class="ticks">✓✓</span>' : ""}</div>`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendQuick(text) {
+      document.getElementById("chatText").value = text;
+      await sendMessage();
+    }
+
+    async function sendMessage() {
+      const from = document.getElementById("senderPhone").value;
+      const text = document.getElementById("chatText").value.trim();
+      const simDate = document.getElementById("simDate").value;
+      if (!text) return;
+
+      appendWaBubble(text, "out");
+      document.getElementById("chatText").value = "";
+      document.getElementById("waTyping").textContent = "typing...";
+
+      const res = await fetch("/api/v1/kipps/webhook/whatsapp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ from, text, date: simDate })
+      }).then(r => r.json());
+
+      setTimeout(async () => {
+        document.getElementById("waTyping").textContent = "online · official business agent";
+        appendWaBubble(res.reply || JSON.stringify(res), "in");
+        if (res.ok && state.selectedItemId) {
+          spawnParticles(canvas.clientWidth * 0.45, canvas.clientHeight * 0.45, "#22c55e");
+        }
+        await refreshAll();
+      }, 220);
+    }
+
+    function switchTab(name) {
+      ["inventory", "escalations", "customers", "logs", "endpoints"].forEach(t => {
+        document.getElementById(`tab-${t}`).style.display = t === name ? "block" : "none";
+        document.getElementById(`tab-btn-${t}`).classList.toggle("active", t === name);
+      });
+    }
+
+    async function loadEndpoints() {
+      const data = await fetch("/api/v1/endpoints").then(r => r.json());
+      const rows = [
+        ...data.ui_routes.map(r => `<tr>
+          <td><span class="pill cyan">GET (UI)</span></td>
+          <td><code>${r.path}</code></td>
+          <td>${r.description}</td>
+          <td><a href="${r.path}" onclick="return navigateRoute('${r.path}')" style="color:var(--cyan)">Open ${r.path}</a></td>
+        </tr>`),
+        ...data.api_routes.map(r => `<tr>
+          <td><span class="pill ${r.method === 'GET' ? 'green' : 'amber'}">${r.method}</span></td>
+          <td><code>${r.path}</code></td>
+          <td>${r.description}</td>
+          <td>${r.method === 'GET' ? `<a href="${r.path}" target="_blank" style="color:#86efac">Open JSON ↗</a>` : '<span style="color:var(--muted)">POST JSON</span>'}</td>
+        </tr>`)
+      ];
+      document.getElementById("endpointsBody").innerHTML = rows.join("");
+    }
+
+    function applyRoute(path) {
+      const clean = path === "/" || path === "/ui" ? "/dashboard" : path;
+      document.querySelectorAll("#routeNav a").forEach(a => {
+        a.classList.toggle("active", a.getAttribute("href") === clean);
+      });
+      const ws = document.querySelector(".workspace");
+      ws.classList.remove("focus-3d", "focus-wa");
+      if (clean === "/3d-twin") {
+        ws.classList.add("focus-3d");
+        ws.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (clean === "/whatsapp") {
+        ws.classList.add("focus-wa");
+        document.querySelector(".phone-dock").scrollIntoView({ behavior: "smooth", block: "center" });
+      } else if (clean === "/n8n") {
+        switchTab("logs");
+        document.querySelector(".tabs-card").scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (clean === "/voice") {
+        document.getElementById("voiceBanner").classList.add("show");
+        if (!state.voiceCalls.length) {
+          document.getElementById("voiceScript").textContent = "Kipps Voice standby — click Run Daily Check to trigger live <48h high-value calls.";
+        }
+        document.getElementById("voiceBanner").scrollIntoView({ behavior: "smooth", block: "center" });
+      } else if (clean === "/inventory") {
+        switchTab("inventory");
+        document.querySelector(".tabs-card").scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (clean === "/escalations") {
+        switchTab("escalations");
+        document.querySelector(".tabs-card").scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (clean === "/contacts") {
+        switchTab("customers");
+        document.querySelector(".tabs-card").scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (clean === "/endpoints") {
+        switchTab("endpoints");
+        document.querySelector(".tabs-card").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      setTimeout(resizeCanvas, 50);
+    }
+
+    function navigateRoute(path) {
+      window.history.pushState({}, "", path);
+      applyRoute(path);
+      return false;
+    }
+
+    window.addEventListener("popstate", () => applyRoute(window.location.pathname));
+
+    loadEndpoints();
+    refreshAll().then(() => applyRoute(window.location.pathname));
+  </script>
+</body>
+</html>

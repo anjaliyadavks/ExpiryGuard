@@ -1,0 +1,65 @@
+[
+  {
+    "customer_id": "cust-ph-1",
+    "store_id": "store-pharma-01",
+    "name": "Sunita Devi",
+    "phone": "+919900000101",
+    "preferred_lang": "hi",
+    "segments": ["wellness_regulars"],
+    "opted_in": true
+  },
+  {
+    "customer_id": "cust-ph-2",
+    "store_id": "store-pharma-01",
+    "name": "Arjun Mehta",
+    "phone": "+919900000102",
+    "preferred_lang": "en",
+    "segments": ["wellness_regulars"],
+    "opted_in": true
+  },
+  {
+    "customer_id": "cust-ki-1",
+    "store_id": "store-kirana-01",
+    "name": "Padma Lakshmi",
+    "phone": "+919900000201",
+    "preferred_lang": "te",
+    "segments": ["daily_dairy", "family_shoppers"],
+    "opted_in": true
+  },
+  {
+    "customer_id": "cust-ki-2",
+    "store_id": "store-kirana-01",
+    "name": "Vikram Reddy",
+    "phone": "+919900000202",
+    "preferred_lang": "te",
+    "segments": ["snack_lovers", "daily_dairy"],
+    "opted_in": true
+  },
+  {
+    "customer_id": "cust-ki-3",
+    "store_id": "store-kirana-01",
+    "name": "Kiran Patel",
+    "phone": "+919900000203",
+    "preferred_lang": "hi",
+    "segments": ["snack_lovers"],
+    "opted_in": false
+  },
+  {
+    "customer_id": "cust-bk-1",
+    "store_id": "store-bakery-01",
+    "name": "Meera Nair",
+    "phone": "+919900000301",
+    "preferred_lang": "en",
+    "segments": ["evening_bakery"],
+    "opted_in": true
+  },
+  {
+    "customer_id": "cust-bk-2",
+    "store_id": "store-bakery-01",
+    "name": "Rahul Gupta",
+    "phone": "+919900000302",
+    "preferred_lang": "hi",
+    "segments": ["evening_bakery", "snack_lovers"],
+    "opted_in": true
+  }
+]

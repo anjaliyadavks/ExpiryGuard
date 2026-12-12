@@ -1,0 +1,67 @@
+{
+  "kipps_agent_functions": [
+    {
+      "name": "confirm_stock_batch",
+      "type": "api_function",
+      "description": "Save owner-confirmed inventory items (from invoice photo, list, or sheet) into Kipps CMS after the owner explicitly replies CONFIRM/YES.",
+      "method": "POST",
+      "endpoint": "${EXPIRYGUARD_BASE_URL}/api/v1/kipps/functions/confirm-stock",
+      "payload_schema": {
+        "store_id": "string",
+        "items": [
+          {
+            "item_id": "string",
+            "sku": "string",
+            "name": "string",
+            "category": "string",
+            "batch_no": "string",
+            "expiry_date": "YYYY-MM-DD",
+            "qty": "integer",
+            "cost_price_inr": "number",
+            "mrp_inr": "number",
+            "daily_velocity": "number",
+            "is_medicine": "boolean",
+            "prescription_required": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "name": "place_customer_order",
+      "type": "api_function",
+      "description": "Reserve near-expiry stock, verify non-expired safety, decrement inventory in Kipps CMS, and record pickup or delivery fulfillment.",
+      "method": "POST",
+      "endpoint": "${EXPIRYGUARD_BASE_URL}/api/v1/kipps/functions/place-order",
+      "payload_schema": {
+        "phone": "string",
+        "item_id": "string",
+        "qty": "integer",
+        "fulfillment": "pickup | delivery",
+        "language": "en | hi | te"
+      }
+    },
+    {
+      "name": "run_daily_expiry_check",
+      "type": "api_function",
+      "description": "Evaluate Kipps CMS stock, pick discount tiers & segments, send WhatsApp offers, trigger escalations, and initiate Kipps Voice calls for <48h unacknowledged high-value items.",
+      "method": "POST",
+      "endpoint": "${EXPIRYGUARD_BASE_URL}/api/v1/daily-check",
+      "payload_schema": {
+        "store_id": "string (optional)",
+        "date": "YYYY-MM-DD (optional)"
+      }
+    },
+    {
+      "name": "get_weekly_savings_report",
+      "type": "api_function",
+      "description": "Fetch weekly sell-through, revenue recovered in INR, escalations, and credit usage from Kipps CMS.",
+      "method": "GET",
+      "endpoint": "${EXPIRYGUARD_BASE_URL}/api/v1/reports/weekly"
+    },
+    {
+      "name": "assign_to_human_agent",
+      "type": "builtin_whatsapp_function",
+      "description": "Pause AI and escalate to the store owner when a customer reports a quality/expiry complaint or when medical disposal/return action is required."
+    }
+  ]
+}

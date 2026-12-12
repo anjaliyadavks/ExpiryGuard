@@ -1,0 +1,20 @@
+{
+  "templates": [
+    {
+      "template_name": "expiryguard_offer_targeted_discount",
+      "languages": {
+        "en": "Hi {{customer_name}}! {{store_name}} has a fresh offer on {{item_name}}: {{discount_pct}}% OFF at ₹{{offer_price}} (MRP ₹{{mrp}}, {{days_left}} days left). Reply with quantity + 'pickup' or 'delivery' (e.g. '2 pickup'). Reply STOP to opt out.",
+        "hi": "नमस्ते {{customer_name}}! {{store_name}} पर {{item_name}} पर {{discount_pct}}% छूट — सिर्फ ₹{{offer_price}} (MRP ₹{{mrp}}, {{days_left}} दिन बाकी)। ऑर्डर के लिए मात्रा + 'pickup' या 'delivery' लिखें। बंद करने के लिए STOP भेजें।",
+        "te": "నమస్కారం {{customer_name}}! {{store_name}} లో {{item_name}} పై {{discount_pct}}% తగ్గింపు — కేవలం ₹{{offer_price}} (MRP ₹{{mrp}}, {{days_left}} రోజులు మిగిలి ఉన్నాయి). ఆర్డర్ కోసం సంఖ్య + 'pickup' లేదా 'delivery' పంపండి. ఆపడానికి STOP పంపండి."
+      }
+    },
+    {
+      "template_name": "expiryguard_offer_flash_clearance",
+      "languages": {
+        "en": "Flash Clearance at {{store_name}}! {{item_name}} at {{discount_pct}}% OFF — ₹{{offer_price}} (MRP ₹{{mrp}}). Valid while stock lasts ({{days_left}}d left). Reply qty + 'pickup'/'delivery'. Reply STOP to opt out.",
+        "hi": "{{store_name}} पर फ्लैश ऑफर! {{item_name}} पर {{discount_pct}}% छूट — ₹{{offer_price}} (MRP ₹{{mrp}})। सीमित स्टॉक ({{days_left}} दिन बाकी)। मात्रा + 'pickup'/'delivery' लिखें। बंद करने के लिए STOP भेजें।",
+        "te": "{{store_name}} లో ఫ్లాష్ ఆఫర్! {{item_name}} పై {{discount_pct}}% తగ్గింపు — ₹{{offer_price}} (MRP ₹{{mrp}}). స్టాక్ ఉన్నంతవరకే ({{days_left}} రోజులు). సంఖ్య + 'pickup'/'delivery' పంపండి. ఆపడానికి STOP పంపండి."
+      }
+    }
+  ]
+}

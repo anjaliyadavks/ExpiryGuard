@@ -1,0 +1,44 @@
+[
+  {
+    "store_id": "store-pharma-01",
+    "name": "Sri Sai Medicals",
+    "store_type": "pharmacy",
+    "owner_name": "Ramesh Sharma",
+    "owner_phone": "+919800000001",
+    "max_discount_pct": 25,
+    "min_margin_floor_pct": 8,
+    "high_value_voice_threshold_inr": 1000.0,
+    "voice_window_hours": 48,
+    "allow_rx_discounts": false,
+    "allow_below_cost_clearance": false,
+    "default_language": "hi"
+  },
+  {
+    "store_id": "store-kirana-01",
+    "name": "Lakshmi Kirana & General",
+    "store_type": "kirana",
+    "owner_name": "Srinivas Rao",
+    "owner_phone": "+919800000002",
+    "max_discount_pct": 35,
+    "min_margin_floor_pct": 5,
+    "high_value_voice_threshold_inr": 1000.0,
+    "voice_window_hours": 48,
+    "allow_rx_discounts": false,
+    "allow_below_cost_clearance": false,
+    "default_language": "te"
+  },
+  {
+    "store_id": "store-bakery-01",
+    "name": "OvenFresh Neighbourhood Bakery",
+    "store_type": "bakery",
+    "owner_name": "Anita Verma",
+    "owner_phone": "+919800000003",
+    "max_discount_pct": 45,
+    "min_margin_floor_pct": 0,
+    "high_value_voice_threshold_inr": 800.0,
+    "voice_window_hours": 48,
+    "allow_rx_discounts": false,
+    "allow_below_cost_clearance": true,
+    "default_language": "en"
+  }
+]
